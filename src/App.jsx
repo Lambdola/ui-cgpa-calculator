@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import ui_logo from "./images/ui_logo.jpg";
-import naruto from "./images/naruto.jfif";
+import ui_logo from "./images/ui_logo.webp";
+import naruto from "./images/naruto.webp";
 import CgpaModal from "./components/CgpaModal";
 import InputCourseCodeTrue from "./components/InputCourseCodeTrue";
 import InputCourseCodeFalse from "./components/InputCourseCodeFalse";
@@ -477,7 +477,15 @@ function App() {
       <div className="relative p-3 h-full pt-10 md:pt-10 overflow-auto md:overflow-hidden">
         {/* transparent background UI logo */}
         <div className="opacity-5 -z-10 w-[80%] right-[10%] mx-auto bg-red-50 fixed top-[30vh] md:w-[60%] xl:w-[40%] md:right-[20%] xl:right-[30%] md:h-[50vh] xl:h-[70vh] md:top-[40vh] xl:top-[20vh] ">
-          <img src={ui_logo} className="w-full h-full object-contain" />
+          <img
+            loading="eager"
+            width="300"
+            height="120"
+            src={ui_logo}
+            alt="UI Logo"
+            decoding="async"
+            className="w-full h-full object-contain"
+          />
         </div>
 
         {/* desktop sub-header */}
@@ -631,7 +639,7 @@ function App() {
               })}
 
             {inputValues.length === 0 && (
-              <div className="size-full bg-stone-200/80 h-full tw-all-center">
+              <div className="size-full bg-stone-200/40 h-full tw-all-center">
                 <div className="tw-all-center flex-col animate-pulse">
                   <Hourglass size={40} />
                   <p>Waiting for your input</p>
@@ -640,13 +648,14 @@ function App() {
             )}
           </form>
 
+          {/* desktop */}
           <aside className="font-manrope md:max-lg:max-w-[250px] max-w-[300px]">
             <p className="font-bold text-xl">Are you an anime lover ?</p>
 
             <p>
               If no, try to watch{" "}
               <a
-                href="https://animepahe.pw/anime/a52b33da-140d-4047-7f25-4dac253bc538"
+                href="https://animepahe.pw/anime/8d9c7444-0780-1b34-198d-c710c51a8c1c"
                 target="_blank"
                 rel="noreferrer"
                 className="text-blue-500 underline italic"
@@ -655,7 +664,7 @@ function App() {
               </a>{" "}
               as your first anime. If yes, rewatch{" "}
               <a
-                href="https://animepahe.pw/anime/4420c9ee-ae49-75ed-cc96-cbf524915b10"
+                href="https://animepahe.pw/anime/90abcf63-fdee-c7e7-a701-ce8a6b895aa3"
                 target="_blank"
                 rel="noreferrer"
                 className="text-blue-500 underline italic"
@@ -680,7 +689,7 @@ function App() {
               This is not an ad. This is just me, misusing this platform to
               force more people to watch anime 😁😁😁. I also updated the user
               interface for you as a bribe for putting this banner here. Thanks
-              for using this tool. It means alot
+              for using this tool. It means alot.
             </p>
           </aside>
         </div>
