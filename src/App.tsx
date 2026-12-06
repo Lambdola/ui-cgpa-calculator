@@ -42,7 +42,7 @@ function App() {
       const scalePref = localStorage.getItem("UI_CGPA_SCALE_PREFERENCE");
       if (scalePref) {
         setScale(parseInt(scalePref));
-        firstMount && setScaleModal(false);
+        if (firstMount) setScaleModal(false);
         setFirstMount(false);
         return scalePref;
       }
