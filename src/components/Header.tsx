@@ -1,6 +1,11 @@
+import type { Dispatch, SetStateAction } from "react";
 import ui_logo from "../images/ui_logo.webp";
 
-function Header({ setSideNav }) {
+interface HeaderProps {
+  setSideNav: Dispatch<SetStateAction<boolean>>;
+}
+
+function Header({ setSideNav }: HeaderProps) {
   return (
     <div className="relative">
       <div className="fixed top-0 z-10 w-full h-10 bg-slate-500 blur flex justify-between items-center"></div>

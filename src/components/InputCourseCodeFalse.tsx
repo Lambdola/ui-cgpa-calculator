@@ -1,7 +1,19 @@
-import { Trash2, X } from "lucide-react";
-import React from "react";
+import { Trash2 } from "lucide-react";
+import type { ChangeEvent } from "react";
+import type { Course } from "../types";
 
-function InputCourseCodeFalse({ item, handleInput, deleteInput }) {
+interface InputCourseCodeFalseProps {
+  item: Course;
+  handleInput: (e: ChangeEvent<HTMLInputElement>) => void;
+  inputValues: Course[];
+  deleteInput: (id: number) => void;
+}
+
+function InputCourseCodeFalse({
+  item,
+  handleInput,
+  deleteInput,
+}: InputCourseCodeFalseProps) {
   return (
     <div
       key={item.id + "2"}
@@ -62,9 +74,7 @@ function InputCourseCodeFalse({ item, handleInput, deleteInput }) {
           Grade
         </label>
         <p
-          id={item.id}
-          name={item.id + ",aggregate"}
-          onChange={handleInput}
+          id={String(item.id)}
           className={` text-4xl pl-2 md:text-5xl lg:text-left font-bold w-full mt-3 md:mt-3  ${item.aggregate.color || "text-stone-300"}`}
         >
           

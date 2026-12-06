@@ -1,6 +1,19 @@
-import { Trash2, X } from "lucide-react";
+import { Trash2 } from "lucide-react";
+import type { ChangeEvent } from "react";
+import type { Course } from "../types";
 
-function InputCourseCodeTrue({ item, handleInput, deleteInput }) {
+interface InputCourseCodeTrueProps {
+  item: Course;
+  handleInput: (e: ChangeEvent<HTMLInputElement>) => void;
+  inputValues: Course[];
+  deleteInput: (id: number) => void;
+}
+
+function InputCourseCodeTrue({
+  item,
+  handleInput,
+  deleteInput,
+}: InputCourseCodeTrueProps) {
   if (item) {
     return (
       <div className="font-manrope relative flex flex-wrap w-full justify-between even:bg-[rgba(185,170,170,0.25)] pt-2 pb-2 rounded-lg p-2">
@@ -78,9 +91,7 @@ function InputCourseCodeTrue({ item, handleInput, deleteInput }) {
             Grade
           </label>
           <p
-            id={item.id}
-            name={item.id + ",aggregate"}
-            onChange={handleInput}
+            id={String(item.id)}
             className={`text-4xl pl-2 lg:text-left md:text-5xl font-bold w-full mt-3  ${item.aggregate.color || "text-stone-300"}`}
           >
             {item.aggregate.value || "?"}
@@ -90,6 +101,7 @@ function InputCourseCodeTrue({ item, handleInput, deleteInput }) {
       </div>
     );
   }
+  return null;
 }
 
 export default InputCourseCodeTrue;

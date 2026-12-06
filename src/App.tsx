@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type SyntheticEvent,
+} from "react";
 import ui_logo from "./images/ui_logo.webp";
 import naruto from "./images/naruto.webp";
 import CgpaModal from "./components/CgpaModal";
@@ -8,15 +15,18 @@ import Header from "./components/Header";
 import ResultsHistory from "./components/ResultsHistory";
 import { Hourglass, Plus } from "lucide-react";
 import roundToTwo from "./utils/roundToTwo";
+import type { CgpaRecord, CgpaState, Course } from "./types";
+
+type EditableCourseField = "code" | "unit" | "grade";
 
 function App() {
   const [codeState, setCodeState] = useState(false);
-  const [inputValues, setInputValues] = useState([]);
+  const [inputValues, setInputValues] = useState<Course[]>([]);
   const [sideNav, setSideNav] = useState(false);
   const [scale, setScale] = useState(0);
   const [firstMount, setFirstMount] = useState(true);
   const [scaleModal, setScaleModal] = useState(true);
-  const [cgpaState, setCgpaState] = useState({
+  const [cgpaState, setCgpaState] = useState<CgpaState>({
     cgpa: 0,
     degreeClass: "",
     rank: "",
@@ -25,11 +35,11 @@ function App() {
   });
   const [noOfCourses, setNoOfCourses] = useState("");
 
-  const noOfCoursesRef = useRef(null);
+  const noOfCoursesRef = useRef<HTMLInputElement>(null);
 
   const scalePref = useMemo(() => {
     if (window && window.localStorage) {
-      let scalePref = localStorage.getItem("UI_CGPA_SCALE_PREFERENCE");
+      const scalePref = localStorage.getItem("UI_CGPA_SCALE_PREFERENCE");
       if (scalePref) {
         setScale(parseInt(scalePref));
         firstMount && setScaleModal(false);
@@ -39,6 +49,8 @@ function App() {
       return null;
     }
     return null;
+    // Intentionally re-read only when the scale modal opens/closes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scaleModal]);
 
   useEffect(() => {
@@ -53,13 +65,14 @@ function App() {
     const markedResults = localStorage.getItem("markedResults");
 
     if (!markedResults || markedResults !== "yes") {
-      let results = localStorage.getItem("CGPA");
+      const storedResults = localStorage.getItem("CGPA");
 
-      if (results) {
-        results = JSON.parse(results);
-        const _markedResults = results.map((result) => {
+      if (storedResults) {
+        const results: CgpaRecord[] = JSON.parse(storedResults);
+        const _markedResults = results.map((result): CgpaRecord => {
           if (result.length === 3) {
-            return [...result, crypto.randomUUID()];
+            // legacy 3-entry record: append a session id
+            return [result[0], result[1], result[2], crypto.randomUUID()];
           }
           return result;
         });
@@ -70,9 +83,9 @@ function App() {
     }
   }, []);
 
-  function handleInputRender(e) {
-    let arr = [];
-    let val = e.target.value.trim();
+  function handleInputRender(e: ChangeEvent<HTMLInputElement>) {
+    const arr: Course[] = [];
+    const val = e.target.value.trim();
     if (isNaN(Number(val)) || !Number(val)) {
       setNoOfCourses("");
       setInputValues([]);
@@ -99,14 +112,16 @@ function App() {
     // e.target.value = ""
   }
 
-  function evaluateGrade(name, val) {
-    let ele = document.getElementById(name);
-    if (val.length < 1) {
+  // Returns the grade point for a mark, -1 for an out-of-range mark, -2 for an
+  // empty mark, and undefined when the mark is not a number.
+  function evaluateGrade(name: number, mark: string): number | undefined {
+    const ele = document.getElementById(String(name))!;
+    if (mark.length < 1) {
       ele.innerHTML = "";
       return -2;
     }
 
-    val = parseInt(val);
+    const val = parseInt(mark);
     if (val < 0 || val > 100) {
       ele.innerHTML = " ";
       inputValues[name].aggregate.value = " ";
@@ -149,27 +164,29 @@ function App() {
       inputValues[name].aggregate.color = "text-gray-900";
       return Number(scalePref) === 4 ? 0 : 0;
     }
+    return undefined;
   }
 
-  function handleInput(e) {
-    let cgpa_calculation_session_id = localStorage.getItem(
+  function handleInput(e: ChangeEvent<HTMLInputElement>) {
+    const cgpa_calculation_session_id = localStorage.getItem(
       "cgpa_calculation_session_id",
     );
     if (cgpa_calculation_session_id) {
       localStorage.removeItem("cgpa_calculation_session_id");
     }
     // gets the properties of the input tag that triggered this function call
-    let name = e.target.name;
-    let val = e.target.value;
+    const name = e.target.name;
+    const val = e.target.value;
 
     // cleans the name to get the particular row and column of the input tag that triggered this function call
-    let nameSplit = name.split(",");
-    let itemKey = parseInt(nameSplit[0]);
-    let itemValue = nameSplit[1];
-    let selectItem, copyInputValue;
+    const nameSplit = name.split(",");
+    const itemKey = parseInt(nameSplit[0]);
+    const itemValue = nameSplit[1] as EditableCourseField;
+    let selectItem: Course;
+    let copyInputValue: Course[];
     if (itemValue === "unit" || itemValue === "grade") {
       // check and handles if value of the "unit" and "grade" input is a number or not(float, string)
-      let intVal = parseInt(val);
+      const intVal = parseInt(val);
       if (val != intVal.toString() && val.length > 1) {
         return;
       }
@@ -187,13 +204,13 @@ function App() {
       }
 
       // check and handle if the value of the "unit" input is no less than 1 or greater than 4
-      if (itemValue === "unit" && (val < 1 || val > 6)) {
+      if (itemValue === "unit" && (Number(val) < 1 || Number(val) > 6)) {
         return "Invalid Input";
       }
     }
     if (itemValue === "grade") {
-      let res = evaluateGrade(itemKey, val);
-      if (res < 0) {
+      const res = evaluateGrade(itemKey, val);
+      if (res !== undefined && res < 0) {
         selectItem = { ...inputValues[itemKey], [itemValue]: "" };
         copyInputValue = [...inputValues];
         copyInputValue[itemKey] = selectItem;
@@ -209,31 +226,34 @@ function App() {
     setInputValues(copyInputValue);
   }
 
-  function handleSubmit(e) {
+  function handleSubmit(e: SyntheticEvent) {
     e.preventDefault();
     window.scrollTo(0, 0);
     let total_units = 0;
     let gpa = 0;
-    for (let items of inputValues) {
+    for (const items of inputValues) {
       total_units += parseInt(items.unit);
-      let degree = evaluateGrade(items.id, items.grade);
-      if (degree < 0) {
+      const degree = evaluateGrade(items.id, items.grade);
+      if (degree !== undefined && degree < 0) {
         alert("Seems you filled the courses wrong");
         return;
       } else {
-        gpa += degree * parseInt(items.unit);
+        // a non-numeric mark (undefined) makes the GPA NaN
+        gpa += (degree ?? NaN) * parseInt(items.unit);
       }
     }
-    let cgpa = gpa / total_units;
-    cgpa = roundToTwo(cgpa).toFixed(2);
-    let text, degreeClass, rank;
-    const firstClass = Number(scalePref) === 4 ? cgpa >= 3.5 : cgpa >= 4.5;
+    const cgpa = roundToTwo(gpa / total_units).toFixed(2);
+    const cgpaValue = Number(cgpa);
+    let text: string, degreeClass: string, rank: string;
+    const firstClass =
+      Number(scalePref) === 4 ? cgpaValue >= 3.5 : cgpaValue >= 4.5;
     const secondClassUpper =
-      Number(scalePref) === 4 ? cgpa >= 3.0 : cgpa >= 3.5;
+      Number(scalePref) === 4 ? cgpaValue >= 3.0 : cgpaValue >= 3.5;
     const secondClassLower =
-      Number(scalePref) === 4 ? cgpa >= 2.0 : cgpa >= 2.4;
-    const thirdClass = Number(scalePref) === 4 ? cgpa >= 1.0 : cgpa >= 1.5;
-    const pass = Number(scalePref) === 4 ? cgpa < 1.0 : cgpa >= 1;
+      Number(scalePref) === 4 ? cgpaValue >= 2.0 : cgpaValue >= 2.4;
+    const thirdClass =
+      Number(scalePref) === 4 ? cgpaValue >= 1.0 : cgpaValue >= 1.5;
+    const pass = Number(scalePref) === 4 ? cgpaValue < 1.0 : cgpaValue >= 1;
     // const fail = Number(scalePref) === 4 ? cgpa < 1.0 : cgpa < 1;
     if (firstClass) {
       text =
@@ -278,10 +298,10 @@ function App() {
       localStorage.setItem("cgpa_calculation_session_id", id);
     }
 
-    let results = localStorage.getItem("CGPA");
-    let resultsArrHistory;
-    if (results) {
-      results = JSON.parse(results);
+    const storedResults = localStorage.getItem("CGPA");
+    let resultsArrHistory: CgpaRecord[];
+    if (storedResults) {
+      const results: CgpaRecord[] = JSON.parse(storedResults);
       const existingResult = results.find(
         (result) => result[3] === cgpa_calculation_session_id,
       );
@@ -321,7 +341,7 @@ function App() {
   }
 
   function handleAddMoreCourses() {
-    let copyArr = [...inputValues];
+    const copyArr = [...inputValues];
     copyArr.push({
       id: inputValues.length,
       code: "",
@@ -333,22 +353,22 @@ function App() {
       },
     });
     if (noOfCoursesRef && noOfCoursesRef.current) {
-      noOfCoursesRef.current.value = inputValues.length + 1;
+      noOfCoursesRef.current.value = String(inputValues.length + 1);
       setNoOfCourses(String(inputValues.length + 1));
     }
     setInputValues(copyArr);
   }
 
-  function deleteInput(id) {
-    let filterValues = inputValues.filter((items) => items.id !== id);
-    let mappedFilteredValues = filterValues.map((input, idx) => ({
+  function deleteInput(id: number) {
+    const filterValues = inputValues.filter((items) => items.id !== id);
+    const mappedFilteredValues = filterValues.map((input, idx) => ({
       ...input,
       id: idx,
     }));
 
     if (noOfCoursesRef && noOfCoursesRef.current) {
       const length = mappedFilteredValues.length;
-      noOfCoursesRef.current.value = length;
+      noOfCoursesRef.current.value = String(length);
       if (length === 0) {
         setNoOfCourses("");
         setInputValues([]);
@@ -363,7 +383,7 @@ function App() {
     localStorage.setItem("cgpa_calculation_session_id", crypto.randomUUID());
   }
 
-  function setScaleState(val) {
+  function setScaleState(val: number) {
     if (val === scale) {
       setScale(0);
       return;
@@ -372,7 +392,7 @@ function App() {
   }
 
   function saveScale() {
-    localStorage.setItem("UI_CGPA_SCALE_PREFERENCE", scale);
+    localStorage.setItem("UI_CGPA_SCALE_PREFERENCE", String(scale));
     setTimeout(() => {
       setScaleModal(false);
     }, 500);

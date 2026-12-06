@@ -1,34 +1,47 @@
 import {
-  BadgePlus,
   Calculator,
-  ChevronRight,
   FileClock,
   GraduationCap,
   RefreshCcw,
-  View,
 } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import {
+  useEffect,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import roundToTwo from "../utils/roundToTwo";
+import type { CgpaRecord, Course } from "../types";
+
+interface ResultsHistoryProps {
+  setSideNav: Dispatch<SetStateAction<boolean>>;
+  setInputValues: Dispatch<SetStateAction<Course[]>>;
+  setScaleModal: Dispatch<SetStateAction<boolean>>;
+  scalePref: string | null;
+}
 
 function ResultsHistory({
   setSideNav,
   setInputValues,
   setScaleModal,
   scalePref,
-}) {
-  const [results, setResults] = useState("");
-  const [levelsGroup, setLevelsGroup] = useState(null);
+}: ResultsHistoryProps) {
+  const [results, setResults] = useState<CgpaRecord[] | "">("");
+  const [levelsGroup, setLevelsGroup] = useState<Record<
+    string,
+    CgpaRecord[]
+  > | null>(null);
   const [scale, setScale] = useState(0);
-  const [cgpa, setCGPA] = useState(0);
+  const [cgpa, setCGPA] = useState<string | number>(0);
 
   useEffect(() => {
     if (window && window.localStorage) {
-      let scalePref = localStorage.getItem("UI_CGPA_SCALE_PREFERENCE");
-      let history = localStorage.getItem("CGPA");
-      if (history) {
-        history = JSON.parse(history);
-        let groupedByLevels = {};
-        for (let record of history) {
+      const scalePref = localStorage.getItem("UI_CGPA_SCALE_PREFERENCE");
+      const storedHistory = localStorage.getItem("CGPA");
+      if (storedHistory) {
+        const history: CgpaRecord[] = JSON.parse(storedHistory);
+        const groupedByLevels: Record<string, CgpaRecord[]> = {};
+        for (const record of history) {
           const level = record[4];
           const semester = record[5];
           if (level && semester) {
@@ -49,7 +62,7 @@ function ResultsHistory({
 
         let noOfLevels = 0;
         let levelGPASum = 0;
-        for (let lvl in groupedByLevels) {
+        for (const lvl in groupedByLevels) {
           if (Number(lvl)) {
             noOfLevels++;
             const levelResults = groupedByLevels[lvl];
@@ -76,10 +89,10 @@ function ResultsHistory({
     }
   }, [scale]);
 
-  function deleteResult(id) {
-    let history = localStorage.getItem("CGPA");
-    if (history) {
-      history = JSON.parse(history);
+  function deleteResult(id: string | undefined) {
+    const storedHistory = localStorage.getItem("CGPA");
+    if (storedHistory) {
+      const history: CgpaRecord[] = JSON.parse(storedHistory);
       const filteredHistory = history.filter((h) => h[3] !== id);
       localStorage.setItem("CGPA", JSON.stringify(filteredHistory));
       setScale(Math.random());
@@ -111,7 +124,7 @@ function ResultsHistory({
 
               <div className="flex items-center gap-2">
                 <span className="text-3xl font-bold leading-none  ">
-                  {isNaN(cgpa) ? "N/A" : cgpa}
+                  {isNaN(Number(cgpa)) ? "N/A" : cgpa}
                 </span>
               </div>
             </div>
@@ -215,7 +228,7 @@ function ResultsHistory({
                                       setInputValues(result[1]);
                                       localStorage.setItem(
                                         "cgpa_calculation_session_id",
-                                        result[3],
+                                        String(result[3]),
                                       );
                                     }}
                                     className="text-blue-500 font-medium"

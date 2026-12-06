@@ -1,11 +1,17 @@
 import { Check } from "lucide-react";
-import React, { useRef, useState } from "react";
+import { useRef, useState, type Dispatch, type SetStateAction } from "react";
+import type { CgpaRecord, CgpaState } from "../types";
 
-function CgpaModal({ cgpaState, setCgpaState }) {
+interface CgpaModalProps {
+  cgpaState: CgpaState;
+  setCgpaState: Dispatch<SetStateAction<CgpaState>>;
+}
+
+function CgpaModal({ cgpaState, setCgpaState }: CgpaModalProps) {
   const [saveResult, setSaveResult] = useState(false);
   const [semester, setSemester] = useState(1);
 
-  const levelRef = useRef(null);
+  const levelRef = useRef<HTMLInputElement>(null);
 
   function closeCGPAModal() {
     setCgpaState({ ...cgpaState, state: false });
@@ -13,12 +19,13 @@ function CgpaModal({ cgpaState, setCgpaState }) {
   }
 
   function _saveResult() {
-    let level = null;
+    let level: string | null = null;
     if (levelRef && levelRef.current) {
       level = levelRef.current.value;
     }
 
-    if (!Number(level)) {
+    // Number(null) is 0, so a missing level is caught here as well
+    if (level === null || !Number(level)) {
       alert("Input your level");
       return;
     }
@@ -27,7 +34,7 @@ function CgpaModal({ cgpaState, setCgpaState }) {
       return;
     }
 
-    if (level % 100 !== 0) {
+    if (Number(level) % 100 !== 0) {
       alert("Expected level to be in multiple of 100's, e.g. 100,200,300");
       return;
     }
@@ -35,10 +42,10 @@ function CgpaModal({ cgpaState, setCgpaState }) {
     const cgpa_calculation_session_id = localStorage.getItem(
       "cgpa_calculation_session_id",
     );
-    let results = localStorage.getItem("CGPA");
+    const storedResults = localStorage.getItem("CGPA");
 
-    if (results) {
-      results = JSON.parse(results);
+    if (storedResults) {
+      const results: CgpaRecord[] = JSON.parse(storedResults);
       const existingLevelAndSemester = results.find(
         (result) =>
           String(result[4]) === String(level) &&
@@ -63,7 +70,7 @@ function CgpaModal({ cgpaState, setCgpaState }) {
       if (resultIndex === -1) alert("Error saving result");
 
       const resultToSave = results[resultIndex];
-      let resultsCopy = [...results];
+      const resultsCopy: unknown[] = [...results];
       const newResultCopy = [...resultToSave, level, semester];
       resultsCopy.splice(resultIndex, 1, newResultCopy);
 
