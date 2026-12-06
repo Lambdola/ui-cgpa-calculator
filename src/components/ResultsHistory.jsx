@@ -232,6 +232,7 @@ function ResultsHistory({
                   </div>
                 );
               })}{" "}
+              
           </div>
 
           {levelsGroup && (Object.keys(levelsGroup)?.length ?? 0) === 0 && (

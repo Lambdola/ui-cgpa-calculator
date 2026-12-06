@@ -515,6 +515,18 @@ function App() {
                 Olalekan Oladimeji{" "}
               </a>{" "}
             </p>
+            <p className="text-center font-manrope text-slate-700 text-sm leading-5 font-manrope">
+              Enjoyed using this? You can show your appreciation by leaving me a
+              tip{" "}
+              <a
+                href="https://buymeamalt.com/@ryujinjakka"
+                rel="noreferrer"
+                target="_blank"
+                className="text-blue-700 underline underline-offset-4 hover:text-red-400"
+              >
+                here
+              </a>{" "}
+            </p>
             <p className="text-sm text-center text-slate-600 font-manrope">
               <span>&#169; 2023 - {new Date().getFullYear()}. </span> All Rights
               Reserved.
@@ -536,7 +548,7 @@ function App() {
 
           <div className="md:hidden w-full space-y- mt-1">
             <p className="text-sm text-center text-slate-500">
-              Developed by{" "}
+              Designed & Developed by{" "}
               <a
                 href="https://x.com/elijahdimeji549"
                 rel="noreferrer"
@@ -544,6 +556,17 @@ function App() {
                 className="text-blue-700 underline underline-offset-4 hover:text-red-400"
               >
                 Olalekan Oladimeji{" "}
+              </a>{" "}
+            </p>
+            <p className="text-center font-manrope text-slate-700 text-sm leading-5 font-manrope">
+              Enjoyed using this? You can tip{" "}
+              <a
+                href="https://buymeamalt.com/@ryujinjakka"
+                rel="noreferrer"
+                target="_blank"
+                className="text-blue-700 underline underline-offset-4 hover:text-red-400"
+              >
+                here
               </a>{" "}
             </p>
             <p className="text-sm text-center text-slate-600">
