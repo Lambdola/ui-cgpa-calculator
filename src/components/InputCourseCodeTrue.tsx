@@ -25,6 +25,7 @@ function InputCourseCodeTrue({
             <button
              type="button"
               onClick={() => deleteInput(item.id)}
+              aria-label={`Delete course ${item.id + 1}`}
               className=" flex items-center text-red-500"
             >
               <Trash2 size={20} />
@@ -32,14 +33,18 @@ function InputCourseCodeTrue({
           </div>
         </div>
         <div className="w-[25%] space-y-2">
-          <label htmlFor="code" className="text-sm font-medium md:text-lg">
+          <label
+            htmlFor={`code-${item.id}`}
+            className="text-sm font-medium md:text-lg"
+          >
             Course
             <br />
             Code
           </label>
           <input
             required
-            id="code"
+            id={`code-${item.id}`}
+            aria-label={`Course ${item.id + 1} code`}
             name={item.id + ",code"}
             maxLength={6}
             autoComplete="off"
@@ -51,14 +56,18 @@ function InputCourseCodeTrue({
           />
         </div>
         <div className="w-[15%] space-y-2">
-          <label htmlFor="unit" className="text-sm font-medium md:text-lg">
+          <label
+            htmlFor={`unit-${item.id}`}
+            className="text-sm font-medium md:text-lg"
+          >
             Course
             <br />
             Unit
           </label>
           <input
             required
-            id="unit"
+            id={`unit-${item.id}`}
+            aria-label={`Course ${item.id + 1} units`}
             name={item.id + ",unit"}
             autoComplete="off"
             onChange={handleInput}
@@ -69,14 +78,18 @@ function InputCourseCodeTrue({
           />
         </div>
         <div className="w-[20%] space-y-2">
-          <label htmlFor="grade" className="text-sm font-medium md:text-lg">
+          <label
+            htmlFor={`grade-${item.id}`}
+            className="text-sm font-medium md:text-lg"
+          >
             Marks
             <br />
             Scored
           </label>
           <input
             required
-            id="grade"
+            id={`grade-${item.id}`}
+            aria-label={`Course ${item.id + 1} marks scored`}
             name={item.id + ",grade"}
             autoComplete="off"
             onChange={handleInput}
@@ -87,11 +100,12 @@ function InputCourseCodeTrue({
           />
         </div>
         <div className="w-[20%] mt-5">
-          <label htmlFor="aggregate" className="text-sm font-medium md:text-lg">
-            Grade
-          </label>
+          <label className="text-sm font-medium md:text-lg">Grade</label>
           <p
             id={String(item.id)}
+            aria-live="polite"
+            aria-atomic="true"
+            aria-label={`Grade for course ${item.id + 1}`}
             className={`text-4xl pl-2 lg:text-left md:text-5xl font-bold w-full mt-3  ${item.aggregate.color || "text-stone-300"}`}
           >
             {item.aggregate.value || "?"}

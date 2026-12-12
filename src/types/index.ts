@@ -26,6 +26,19 @@ export type CgpaRecord = [
   semester?: number,
 ];
 
+/**
+ * Envelope for the JSON backup file produced by Export and consumed by
+ * Import. Carries everything the calculator persists that is worth moving
+ * between devices: the saved calculation history and the scale preference.
+ */
+export interface CalculatorBackup {
+  app: string;
+  version: number;
+  exportedAt: string;
+  scalePreference: string | null;
+  history: CgpaRecord[];
+}
+
 export interface CgpaState {
   cgpa: string | number;
   degreeClass: string;

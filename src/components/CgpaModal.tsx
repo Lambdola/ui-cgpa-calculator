@@ -83,7 +83,8 @@ function CgpaModal({ cgpaState, setCgpaState }: CgpaModalProps) {
 
   if (saveResult) {
     return (
-      <div className="fixed flex flex-col items-center justify-center font-manrope z-30 w-full h-screen bg-white slide-in-lef p-3">
+      <div className="fixed inset-0 z-30 bg-white font-manrope overflow-y-auto no-scrollbar slide-in-lef">
+        <div className="flex min-h-full flex-col items-center justify-center p-3 py-6">
         <div className="text-center max-w-[500px]">
           <p className="font-medium text-lg md:font-bold md:text-2xl">
             Save Result as a semester result
@@ -91,9 +92,13 @@ function CgpaModal({ cgpaState, setCgpaState }: CgpaModalProps) {
           <p className="text-sm">
             Select your level and semester to save this result
           </p>
+           <p className="text-red-600 font-bold text-xs md:text-base">
+            YOUR DATA STAYS WITH YOU
+          </p>
           <p className="text-red-400 text-xs md:text-base">
             *Calculation history is saved locally on your device. Your data will
-            not persist across different browsers or devices.
+            not persist across different browsers or devices — use Export /
+            Import in the history panel to move it.
           </p>
         </div>
 
@@ -167,6 +172,7 @@ function CgpaModal({ cgpaState, setCgpaState }: CgpaModalProps) {
           <button className="md:w-full border border-red-500 text-red-500 my-2 py-2 text-center rounded-md w-full tw-all-center mt-2">
             Cancel
           </button>
+        </div>
         </div>
       </div>
     );

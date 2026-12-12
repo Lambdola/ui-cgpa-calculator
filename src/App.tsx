@@ -13,6 +13,7 @@ import InputCourseCodeTrue from "./components/InputCourseCodeTrue";
 import InputCourseCodeFalse from "./components/InputCourseCodeFalse";
 import Header from "./components/Header";
 import ResultsHistory from "./components/ResultsHistory";
+import ReadInputsButton from "./components/ReadInputsButton";
 import { Hourglass, Plus } from "lucide-react";
 import roundToTwo from "./utils/roundToTwo";
 import type { CgpaRecord, CgpaState, Course } from "./types";
@@ -191,7 +192,7 @@ function App() {
         return;
       }
       // check and handles if value of the "unit" and "grade" input is a number or not(float, string)
-      if (!intVal || val.toString().length < 1) {
+      if (Number.isNaN(intVal) || val.toString().length < 1) {
         if (itemValue === "grade") {
           evaluateGrade(itemKey, val);
         }
@@ -484,6 +485,7 @@ function App() {
           setSideNav={setSideNav}
           setInputValues={setInputValues}
           setScaleModal={setScaleModal}
+          setCodeState={setCodeState}
           scalePref={scalePref}
         />
       )}
@@ -606,6 +608,7 @@ function App() {
                 onChange={handleInputRender}
                 value={noOfCourses}
                 placeholder="Enter number of courses"
+                aria-label="Enter number of courses"
                 autoFocus
                 className="w-full appearance-none outline-none h-10 p-2 rounded-md text-lg md:text-2xl border border-stone-400 bg-[rgba(194,192,213,0.3)] placeholder:text-lg font-manrope"
               />
@@ -619,6 +622,7 @@ function App() {
                     type="checkbox"
                     checked={codeState}
                     onChange={() => setCodeState(!codeState)}
+                    aria-label="Show course code"
                     className="w-5 h-5 md:max-lg:w-4 md:max-lg:h-4 border cursor-pointer"
                   />
                 </div>
@@ -643,14 +647,18 @@ function App() {
             )}
 
             {inputValues.length !== 0 && (
-              <div className="bg-red-30 rounded-xl w-40 xl:w-full mx-auto">
+              <div className="mt-5 flex items-stretch gap-2">
                 <button
                   type="submit"
                   onClick={handleSubmit}
-                  className="relative w-40 xl:w-56 bg-blue-500 font-bold h-16 xl:h-16 xl:mt-5 mx-auto text-lg xl:text-2xl rounded-xl text-white hover:bg-blue-700 font-manrope"
+                  className="font-manrope flex min-h-16 min-w-0 flex-1 items-center justify-center rounded-xl bg-blue-500 px-2 text-center text-base font-bold leading-tight text-white hover:bg-blue-700 xl:text-xl"
                 >
                   Calculate CGPA
                 </button>
+                <ReadInputsButton
+                  inputValues={inputValues}
+                  className="min-h-16 min-w-0 flex-1 px-2 text-base leading-tight xl:text-xl"
+                />
               </div>
             )}
           </aside>
@@ -747,6 +755,7 @@ function App() {
                 onChange={handleInputRender}
                 value={noOfCourses}
                 placeholder="Enter number of courses"
+                aria-label="Enter number of courses"
                 autoFocus
                 type="number"
                 className="w-[80%] appearance-none outline-none h-10 p-2 rounded-md text-lg md:text-2xl border-2 border-blue-300 bg-[rgba(194,192,213,0.3)] placeholder:text-sm md:placeholder:text-xl md:w-full md:h-12"
@@ -761,6 +770,7 @@ function App() {
                     type="checkbox"
                     checked={codeState}
                     onChange={() => setCodeState(!codeState)}
+                    aria-label="Show course code"
                     className="w-5 h-5 border  md:h-6 md:w-6"
                   />
                 </div>
@@ -811,13 +821,17 @@ function App() {
 
             {/* only show the "calculate CGPA button" if there are rendered course fields */}
             {inputValues.length !== 0 && (
-              <div className="bg-red-800 rounded-xl w-40 xl:w-80 mx-auto">
+              <div className="mx-auto mt-3 flex w-full max-w-[420px] items-stretch gap-3">
                 <button
                   type="submit"
-                  className="font-manrope relative w-40 xl:w-56 bg-blue-500 font-bold h-12 xl:h-20 mx-auto xl:text-2xl rounded-xl text-white hover:bg-blue-700"
+                  className="font-manrope flex min-h-14 min-w-0 flex-1 items-center justify-center rounded-xl bg-blue-500 px-2 text-center text-base font-bold leading-tight text-white hover:bg-blue-700"
                 >
                   Calculate CGPA
                 </button>
+                <ReadInputsButton
+                  inputValues={inputValues}
+                  className="min-h-14 min-w-0 flex-1 px-2 text-base leading-tight"
+                />
               </div>
             )}
           </form>
