@@ -14,6 +14,11 @@ import InputCourseCodeFalse from "./components/InputCourseCodeFalse";
 import Header from "./components/Header";
 import ResultsHistory from "./components/ResultsHistory";
 import ReadInputsButton from "./components/ReadInputsButton";
+import UpdateBanner from "./components/UpdateBanner";
+import {
+  hasSeenUpdateBanner,
+  markUpdateBannerSeen,
+} from "./utils/updateBanner";
 import { Hourglass, Plus } from "lucide-react";
 import roundToTwo from "./utils/roundToTwo";
 import type { CgpaRecord, CgpaState, Course } from "./types";
@@ -27,6 +32,9 @@ function App() {
   const [scale, setScale] = useState(0);
   const [firstMount, setFirstMount] = useState(true);
   const [scaleModal, setScaleModal] = useState(true);
+  const [showUpdateBanner, setShowUpdateBanner] = useState(
+    () => !hasSeenUpdateBanner(),
+  );
   const [cgpaState, setCgpaState] = useState<CgpaState>({
     cgpa: 0,
     degreeClass: "",
@@ -479,6 +487,16 @@ function App() {
 
       <Header setSideNav={setSideNav} />
 
+      {/* one-time update announcement, shown until dismissed */}
+      <UpdateBanner
+        visible={showUpdateBanner && !sideNav}
+        onDismiss={() => {
+          markUpdateBannerSeen();
+          setShowUpdateBanner(false);
+        }}
+        onOpenHistory={() => setSideNav(true)}
+      />
+
       {/* side nav results history panel */}
       {sideNav && (
         <ResultsHistory
@@ -496,7 +514,11 @@ function App() {
       )}
 
       {/* main code body */}
-      <div className="relative p-3 h-full pt-10 md:pt-10 overflow-auto md:overflow-hidden">
+      <div
+        className={`relative p-3 h-full overflow-auto md:overflow-hidden ${
+          showUpdateBanner && !sideNav ? "pt-36 md:pt-28" : "pt-10"
+        }`}
+      >
         {/* transparent background UI logo */}
         <div className="opacity-5 -z-10 w-[80%] right-[10%] mx-auto bg-red-50 fixed top-[30vh] md:w-[60%] xl:w-[40%] md:right-[20%] xl:right-[30%] md:h-[50vh] xl:h-[70vh] md:top-[40vh] xl:top-[20vh] ">
           <img
